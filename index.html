@@ -212,7 +212,7 @@ PHOTO_LABELS.forEach((label, i) => {
   box.innerHTML = `
     ${PHOTO_ICONS[i]}
     <p class="text-xs text-gray-500 text-center whitespace-pre-line leading-tight font-medium">${label}</p>
-    <input type="file" accept="image/*" capture="environment" class="hidden" id="photoInput_${i}" onchange="handlePhoto(${i}, this)" />
+    <input type="file" accept="image/*" class="hidden" id="photoInput_${i}" onchange="handlePhoto(${i}, this)" />
   `;
   box.addEventListener('click', () => document.getElementById(`photoInput_${i}`).click());
   photoGrid.appendChild(box);
