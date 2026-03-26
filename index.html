@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>화물차 하역작업 안전점검</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    body { font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: #f0f4f8; }
+    .btn-result { transition: all 0.2s; }
+    .btn-good { background: #e2e8f0; color: #64748b; }
+    .btn-good.active { background: #22c55e; color: #fff; box-shadow: 0 2px 8px rgba(34,197,94,0.3); }
+    .btn-bad { background: #e2e8f0; color: #64748b; }
+    .btn-bad.active { background: #ef4444; color: #fff; box-shadow: 0 2px 8px rgba(239,68,68,0.3); }
+    .btn-na { background: #e2e8f0; color: #64748b; }
+    .btn-na.active { background: #f59e0b; color: #fff; box-shadow: 0 2px 8px rgba(245,158,11,0.3); }
+    .photo-box { position: relative; overflow: hidden; background: #e2e8f0; border: 2px dashed #94a3b8; border-radius: 12px; aspect-ratio: 4/3; display: flex; flex-direction: column; align-items: center; justify-content: center; cursor: pointer; transition: all 0.2s; }
+    .photo-box:hover { border-color: #3b82f6; background: #dbeafe; }
+    .photo-box.has-photo { border-style: solid; border-color: #22c55e; }
+    .photo-box img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; border-radius: 10px; }
+    .spinner { border: 4px solid #e2e8f0; border-top: 4px solid #3b82f6; border-radius: 50%; width: 48px; height: 48px; animation: spin 0.8s linear infinite; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.5); display: flex; align-items: center; justify-content: center; z-index: 9999; flex-direction: column; gap: 16px; }
+    .check-item { background: #fff; border-radius: 12px; padding: 16px; margin-bottom: 12px; box-shadow: 0 1px 3px rgba(0,0,0,0.08); }
+    input[type="text"], input[type="date"], select, textarea {
+      width: 100%; padding: 10px 14px; border: 1.5px solid #cbd5e1; border-radius: 8px; font-size: 15px; background: #fff;
+      transition: border-color 0.2s;
+    }
+    input:focus, select:focus, textarea:focus { outline: none; border-color: #3b82f6; box-shadow: 0 0 0 3px rgba(59,130,246,0.1); }
+  </style>
+</head>
+<body class="pb-8">
+
+  <!-- 헤더 -->
+  <header class="sticky top-0 z-50 bg-gradient-to-r from-blue-700 to-blue-900 text-white shadow-lg">
+    <div class="max-w-lg mx-auto px-4 py-4 flex items-center gap-3">
+      <div>
+        <svg class="w-8 h-8" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M9 17a2 2 0 11-4 0 2 2 0 014 0zM19 17a2 2 0 11-4 0 2 2 0 014 0z"/><path d="M13 16V6a1 1 0 00-1-1H4a1 1 0 00-1 1v10m10 0H3m10 0h2m0 0a1 1 0 011-1V8h2.586a1 1 0 01.707.293l2.414 2.414a1 1 0 01.293.707V15a1 1 0 01-1 1h-1"/></svg>
+      </div>
+      <div>
+        <h1 class="text-lg font-bold leading-tight">화물차 하역작업 안전점검</h1>
+        <p class="text-xs text-blue-200 mt-0.5">삼성중공업 · 한내 적치장</p>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-lg mx-auto px-4 mt-6">
+
+    <!-- ===================== Section 1: 기본 정보 ===================== -->
+    <section class="bg-white rounded-2xl shadow-md p-5 mb-6">
+      <h2 class="text-base font-bold text-blue-800 mb-4 flex items-center gap-2">
+        <span class="w-7 h-7 bg-blue-100 text-blue-700 rounded-full flex items-center justify-center text-sm font-black">1</span>
+        기본 정보
+      </h2>
+      <div class="space-y-4">
+        <div>
+          <label class="block text-sm font-semibold text-gray-600 mb-1">점검 일자</label>
+          <input type="date" id="inspDate" />
+        </div>
+        <div>
+          <label class="block text-sm font-semibold text-gray-600 mb-1">차량번호</label>
+          <input type="text" id="vehicleNo" placeholder="예: 12가 3456" />
+        </div>
+        <div>
+          <label class="block text-sm font-semibold text-gray-600 mb-1">하역 Area</label>
+          <input type="text" id="unloadArea" placeholder="예: A-3구역" />
+        </div>
+        <div>
+          <label class="block text-sm font-semibold text-gray-600 mb-1">운전자 성명</label>
+          <input type="text" id="driverName" placeholder="운전자 성명" />
+        </div>
+        <div>
+          <label class="block text-sm font-semibold text-gray-600 mb-1">납품 협력사명</label>
+          <input type="text" id="companyName" placeholder="협력사명" />
+        </div>
+        <div>
+          <label class="block text-sm font-semibold text-gray-600 mb-1">점검자</label>
+          <input type="text" id="inspector" placeholder="점검자 성명" />
+        </div>
+        <div>
+          <label class="block text-sm font-semibold text-gray-600 mb-1">하역 대기시간</label>
+          <select id="waitTime">
+            <option value="">-- 선택 --</option>
+            <option value="10분">10분</option>
+            <option value="20분">20분</option>
+            <option value="30분">30분</option>
+            <option value="40분">40분</option>
+            <option value="50분">50분</option>
+            <option value="1시간 이상">1시간 이상</option>
+          </select>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================== Section 2: 안전점검 체크시트 ===================== -->
+    <section class="mb-6">
+      <div class="flex items-center gap-2 mb-4">
+        <span class="w-7 h-7 bg-blue-100 text-blue-700 rounded-full flex items-center justify-center text-sm font-black">2</span>
+        <h2 class="text-base font-bold text-blue-800">안전점검 체크시트</h2>
+      </div>
+      <div id="checklistContainer"></div>
+    </section>
+
+    <!-- ===================== Section 3: 사진 등록 ===================== -->
+    <section class="bg-white rounded-2xl shadow-md p-5 mb-6">
+      <h2 class="text-base font-bold text-blue-800 mb-4 flex items-center gap-2">
+        <span class="w-7 h-7 bg-blue-100 text-blue-700 rounded-full flex items-center justify-center text-sm font-black">3</span>
+        점검 사진 등록
+      </h2>
+      <div class="grid grid-cols-2 gap-3" id="photoGrid"></div>
+    </section>
+
+    <!-- 제출 버튼 -->
+    <button id="submitBtn" onclick="submitForm()"
+      class="w-full bg-gradient-to-r from-blue-600 to-blue-800 text-white font-bold py-4 rounded-2xl text-lg shadow-lg hover:shadow-xl active:scale-[0.98] transition-all">
+      제출하기
+    </button>
+  </main>
+
+  <!-- 로딩 오버레이 -->
+  <div id="loadingOverlay" class="overlay" style="display:none;">
+    <div class="spinner"></div>
+    <p class="text-white text-lg font-semibold">전송 중...</p>
+  </div>
+
+  <!-- 완료 오버레이 -->
+  <div id="doneOverlay" class="overlay" style="display:none;">
+    <div class="bg-white rounded-2xl p-8 text-center shadow-2xl mx-4">
+      <div class="text-5xl mb-3">&#9989;</div>
+      <p class="text-xl font-bold text-gray-800 mb-1">제출 완료</p>
+      <p class="text-sm text-gray-500 mb-5">안전점검 기록이 저장되었습니다.</p>
+      <button onclick="location.reload()" class="bg-blue-600 text-white px-8 py-3 rounded-xl font-semibold">새 점검 시작</button>
+    </div>
+  </div>
+
+<script>
+// ============================================================
+// 설정: 아래 URL을 배포된 Google Apps Script 웹 앱 주소로 교체하세요
+// ============================================================
+const GAS_URL = 'https://script.google.com/macros/s/AKfycbx11aVBJpmfFNAXxvY-Z7Z0b7FiYBb1JzVeTeBhRAuZQ5jgg9Kx2xxEVuHI2gDjQl_hbg/exec';
+
+// ── 오늘 날짜 세팅 ──
+document.getElementById('inspDate').value = new Date().toISOString().slice(0, 10);
+
+// ── 14개 점검항목 ──
+const CHECKLIST = [
+  '납품차량 기사 3대 보호구 준비/착용(안전모, 안전화, 보안경) / 고소작업 안전벨트',
+  '화물 하역시 안전하게 주변 통제 역할 준수 확인',
+  '삼성중공업 납품차량 안전점검 체크리스트 작성 확인',
+  '운전자가 운전석 이탈 시 엔진 정지 및 키 분리 확인',
+  '지게차 유도자는 반경 6m 이상 떨어져서 유도자 역할 확인',
+  '화물차의 경사면에 주차 금지 확인',
+  '지게차 신호시 운전자와의 소통방법(무전기 또는 신호봉으로 수신호)',
+  '화물 하역 후 차량 이동 시 물건 고박상태 확인 및 적재상태',
+  '화물차량 레일 위, 주·정차 금지 확인',
+  '슬링벨트 등의 고박공구 훼손 여부 확인',
+  '적재함에서 벗어난 돌출부 안전조치 확인',
+  '차량 조명등 정상상태 확인',
+  '사내규정속도 준수 확인(일반도로 20km, 곡선도로 10km) 운행 및 서행',
+  '하역작업 전 화물이 전도되지 않도록 작업장 바닥 정리정돈'
+];
+
+// ── 체크리스트 렌더링 ──
+const container = document.getElementById('checklistContainer');
+CHECKLIST.forEach((text, i) => {
+  const idx = i + 1;
+  const div = document.createElement('div');
+  div.className = 'check-item';
+  div.innerHTML = `
+    <p class="text-sm font-semibold text-gray-700 mb-3"><span class="text-blue-600 mr-1">${idx}.</span>${text}</p>
+    <div class="flex gap-2 mb-3">
+      <button type="button" class="btn-result btn-good flex-1 py-2 rounded-lg text-sm font-bold" data-idx="${idx}" data-val="양호" onclick="selectResult(this)">양호</button>
+      <button type="button" class="btn-result btn-bad flex-1 py-2 rounded-lg text-sm font-bold" data-idx="${idx}" data-val="불량" onclick="selectResult(this)">불량</button>
+      <button type="button" class="btn-result btn-na flex-1 py-2 rounded-lg text-sm font-bold" data-idx="${idx}" data-val="해당없음" onclick="selectResult(this)">해당없음</button>
+    </div>
+    <textarea id="remark_${idx}" rows="1" placeholder="지적내용 입력 (해당시)" class="text-sm"></textarea>
+  `;
+  container.appendChild(div);
+});
+
+const checkResults = {};
+function selectResult(btn) {
+  const idx = btn.dataset.idx;
+  const val = btn.dataset.val;
+  checkResults[idx] = val;
+  // 같은 항목 버튼 초기화
+  btn.parentElement.querySelectorAll('.btn-result').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+}
+
+// ── 사진 등록 ──
+const PHOTO_LABELS = [
+  '1. 전면 사진\n(번호판 나오게)',
+  '2. 측면 사진\n(슬링 상태)',
+  '3. 운전자\n(안전보호구)',
+  '4. 안전점검\n(체크리스트)'
+];
+const PHOTO_ICONS = [
+  '<svg class="w-10 h-10 text-gray-400 mb-1" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="12" rx="2"/><circle cx="12" cy="13" r="3"/><path d="M7 7V5a2 2 0 012-2h6a2 2 0 012 2v2"/></svg>',
+  '<svg class="w-10 h-10 text-gray-400 mb-1" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path d="M13 16V6a1 1 0 00-1-1H4a1 1 0 00-1 1v10m10 0H3m10 0h2m0 0a1 1 0 011-1V8h2.586a1 1 0 01.707.293l2.414 2.414a1 1 0 01.293.707V15a1 1 0 01-1 1h-1"/><circle cx="7" cy="16" r="2"/><circle cx="17" cy="16" r="2"/></svg>',
+  '<svg class="w-10 h-10 text-gray-400 mb-1" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>',
+  '<svg class="w-10 h-10 text-gray-400 mb-1" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"/></svg>'
+];
+
+const photoGrid = document.getElementById('photoGrid');
+const photoData = [null, null, null, null];
+
+PHOTO_LABELS.forEach((label, i) => {
+  const box = document.createElement('div');
+  box.className = 'photo-box';
+  box.id = `photoBox_${i}`;
+  box.innerHTML = `
+    ${PHOTO_ICONS[i]}
+    <p class="text-xs text-gray-500 text-center whitespace-pre-line leading-tight font-medium">${label}</p>
+    <input type="file" accept="image/*" capture="environment" class="hidden" id="photoInput_${i}" onchange="handlePhoto(${i}, this)" />
+  `;
+  box.addEventListener('click', () => document.getElementById(`photoInput_${i}`).click());
+  photoGrid.appendChild(box);
+});
+
+function handlePhoto(idx, input) {
+  const file = input.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = function(e) {
+    const img = new Image();
+    img.onload = function() {
+      // 캔버스 리사이즈: 최대 1024px
+      const MAX = 1024;
+      let w = img.width, h = img.height;
+      if (w > MAX || h > MAX) {
+        if (w > h) { h = Math.round(h * MAX / w); w = MAX; }
+        else { w = Math.round(w * MAX / h); h = MAX; }
+      }
+      const canvas = document.createElement('canvas');
+      canvas.width = w; canvas.height = h;
+      const ctx = canvas.getContext('2d');
+      ctx.drawImage(img, 0, 0, w, h);
+      const base64 = canvas.toDataURL('image/jpeg', 0.7);
+      photoData[idx] = base64;
+
+      // 미리보기 표시
+      const box = document.getElementById(`photoBox_${idx}`);
+      box.classList.add('has-photo');
+      // 기존 미리보기 이미지 제거
+      const existingImg = box.querySelector('img');
+      if (existingImg) existingImg.remove();
+      const preview = document.createElement('img');
+      preview.src = base64;
+      box.appendChild(preview);
+    };
+    img.src = e.target.result;
+  };
+  reader.readAsDataURL(file);
+}
+
+// ── 폼 제출 ──
+async function submitForm() {
+  // 기본 정보 수집
+  const inspDate = document.getElementById('inspDate').value;
+  const vehicleNo = document.getElementById('vehicleNo').value.trim();
+  const unloadArea = document.getElementById('unloadArea').value.trim();
+  const driverName = document.getElementById('driverName').value.trim();
+  const companyName = document.getElementById('companyName').value.trim();
+  const inspector = document.getElementById('inspector').value.trim();
+  const waitTime = document.getElementById('waitTime').value;
+
+  // 유효성 검사
+  if (!vehicleNo || !driverName || !inspector) {
+    alert('차량번호, 운전자 성명, 점검자는 필수 입력 항목입니다.');
+    return;
+  }
+  if (!waitTime) {
+    alert('하역 대기시간을 선택해 주세요.');
+    return;
+  }
+
+  // 점검결과 미입력 항목 확인
+  const missing = [];
+  for (let i = 1; i <= 14; i++) {
+    if (!checkResults[i]) missing.push(i);
+  }
+  if (missing.length > 0) {
+    alert(`점검항목 ${missing.join(', ')}번의 결과를 선택해 주세요.`);
+    return;
+  }
+
+  // 체크리스트 데이터 구성
+  const checklist = [];
+  for (let i = 1; i <= 14; i++) {
+    checklist.push({
+      no: i,
+      content: CHECKLIST[i - 1],
+      result: checkResults[i],
+      remark: document.getElementById(`remark_${i}`).value.trim()
+    });
+  }
+
+  // 현재 시간
+  const now = new Date();
+  const timeStr = now.toTimeString().slice(0, 8);
+
+  const payload = {
+    inspDate,
+    timeStr,
+    vehicleNo,
+    unloadArea,
+    driverName,
+    companyName,
+    inspector,
+    waitTime,
+    checklist,
+    photo1: photoData[0] || '',
+    photo2: photoData[1] || '',
+    photo3: photoData[2] || '',
+    photo4: photoData[3] || ''
+  };
+
+  // 로딩 표시
+  document.getElementById('loadingOverlay').style.display = 'flex';
+
+  try {
+    const res = await fetch(GAS_URL, {
+      method: 'POST',
+      mode: 'no-cors',  // GAS CORS 우회
+      headers: { 'Content-Type': 'text/plain' },
+      body: JSON.stringify(payload)
+    });
+    // no-cors 모드에서는 response를 읽을 수 없으므로 성공으로 간주
+    document.getElementById('loadingOverlay').style.display = 'none';
+    document.getElementById('doneOverlay').style.display = 'flex';
+  } catch (err) {
+    document.getElementById('loadingOverlay').style.display = 'none';
+    alert('전송 실패: ' + err.message + '\n네트워크 연결을 확인해 주세요.');
+  }
+}
+</script>
+
+</body>
+</html>
